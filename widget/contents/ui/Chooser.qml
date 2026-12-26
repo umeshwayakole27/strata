@@ -14,7 +14,7 @@ ColumnLayout {
     spacing: Kirigami.Units.smallSpacing
     RowLayout {
         PC.Label {
-            text: chooser.online ? chooser.current.output : qsTr("Strata is offline")
+            text: chooser.online ? qsTr("Strata  ·  %1").arg(chooser.current.output) : qsTr("Strata is offline")
             font.bold: true
             elide: Text.ElideRight
             Layout.fillWidth: true
@@ -22,13 +22,11 @@ ColumnLayout {
         PC.Label {
             visible: chooser.online
             opacity: 0.72
-            text: chooser.current.paused ? qsTr("Paused") : chooser.current.mode === "floating" ?
-                qsTr("Free movement") : qsTr("%1 managed").arg(chooser.current.count || 0)
+            text: chooser.current.paused ? qsTr("Paused") : chooser.current.mode === "floating" ? qsTr("Free movement") : qsTr("%1 managed").arg(chooser.current.count || 0)
         }
         PC.ToolButton {
             icon.name: "configure"
             text: qsTr("Settings")
-            display: PC.AbstractButton.IconOnly
             onClicked: chooser.client.configure()
         }
     }
@@ -88,7 +86,9 @@ ColumnLayout {
             enabled: chooser.usable && chooser.current.mode !== "floating"
             onClicked: chooser.client.run("right")
         }
-        Item { Layout.fillWidth: true }
+        Item {
+            Layout.fillWidth: true
+        }
         PC.Button {
             text: chooser.current.paused ? qsTr("Resume") : qsTr("Pause")
             onClicked: chooser.client.run(chooser.current.paused ? "resume" : "suspend")

@@ -1,2 +1,2 @@
-module org.example.strata
+module org.stratawm.controls
 plugin strataclient
