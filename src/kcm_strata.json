@@ -1,0 +1,5 @@
+{
+ "KPlugin":{"Name":"Strata","Icon":"view-grid","Description":"Automatic tiling, scrolling columns and floating window preferences","License":"GPL-3.0-or-later"},
+ "X-KDE-System-Settings-Parent-Category":"windowmanagement",
+ "X-KDE-Keywords":"Strata,tiling,scrolling,dwindle,gaps,floating"
+}
