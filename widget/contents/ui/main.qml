@@ -35,7 +35,10 @@ PlasmoidItem {
         {
             id: "monocle",
             name: qsTr("Monocle")
-        }
+        },
+        {id: "columns", name: qsTr("Columns")},
+        {id: "rows", name: qsTr("Rows")},
+        {id: "centered", name: qsTr("Centered")}
     ]
     readonly property alias connection: backend
     StrataClient {
@@ -53,9 +56,9 @@ PlasmoidItem {
     }
     fullRepresentation: Chooser {
         Layout.minimumWidth: Kirigami.Units.gridUnit * 19
-        Layout.minimumHeight: Kirigami.Units.gridUnit * 15
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 21
-        Layout.preferredHeight: Kirigami.Units.gridUnit * 16
+        Layout.minimumHeight: Kirigami.Units.gridUnit * 21
+        Layout.preferredWidth: Kirigami.Units.gridUnit * 24
+        Layout.preferredHeight: Kirigami.Units.gridUnit * 23
         client: backend
         choices: root.choices
     }

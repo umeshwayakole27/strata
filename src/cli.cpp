@@ -3,6 +3,7 @@
 #include <KConfigGroup>
 #include <QCoreApplication>
 #include <QDBusReply>
+#include <QDBusVariant>
 #include <QTextStream>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -20,9 +21,13 @@ int main(int argc, char **argv)
   disable       Restore windows, unload and turn off autoload
   disable-offline  Turn off autoload without contacting KWin
   status | inspect | doctor | reload | recover | suspend | resume
-  layout floating|dwindle|scrolling|master|grid|monocle|next|previous
+  layout floating|dwindle|scrolling|master|grid|monocle|columns|rows|centered|next|previous
   float-window | left | right | up | down | join | detach | promote
   swap-prev | swap-next | grow | shrink | rotate | undo | redo | reset
+  toggle-floating | toggle-monocle | next-window | previous-window
+  swap-left | swap-right | swap-up | swap-down
+  column-left | column-right | width-next | width-prev
+  gap-increase | gap-decrease | gap-reset
   pin | scratch | unpin | settings
 )";
         return 0;
@@ -32,7 +37,7 @@ int main(int argc, char **argv)
         output = args[1];
         args = args.mid(2);
     }
-    if (args.first() == "layout" && args.size() > 1)
+    if (!args.isEmpty() && args.first() == "layout" && args.size() > 1)
         args.removeFirst();
     args.removeAll("--json");
     if (args.size() != 1)
@@ -75,11 +80,22 @@ int main(int argc, char **argv)
         if (!startup(false))
             return 1;
         if (call("status").isValid()) {
-            if (!call("suspend").isValid())
+            auto suspended = call("suspend");
+            if (!suspended.isValid() || suspended.value() != "ok")
                 return 1;
             auto r = plugin("UnloadPlugin");
             if (r.type() == QDBusMessage::ErrorMessage || call("status").isValid()) {
                 err << "Autoload off. Could not confirm unload.\n";
+                return 1;
+            }
+        } else {
+            // The control endpoint may be broken even if the compositor is live.
+            auto listed = QDBusMessage::createMethodCall("org.kde.KWin", "/Plugins",
+                                                         "org.freedesktop.DBus.Properties", "Get");
+            listed << QString("org.kde.KWin.Plugins") << QString("LoadedPlugins");
+            QDBusReply<QDBusVariant> active = bus.call(listed, QDBus::Block, 2000);
+            if (!active.isValid() || active.value().variant().toStringList().contains("strata")) {
+                err << "Autoload off. Could not verify plugin unloaded; log out before uninstalling.\n";
                 return 1;
             }
         }
@@ -87,7 +103,7 @@ int main(int argc, char **argv)
         return 0;
     }
     if (cmd == "doctor") {
-        out << "Strata 0.1.0 · compiled for KWin " STRATA_KWIN_VERSION "\nSession bus connected "
+        out << "Strata 0.2.0 · compiled for KWin " STRATA_KWIN_VERSION "\nSession bus connected "
             << bus.isConnected() << "\n";
         QProcess::execute("kwin_wayland", {"--version"});
         cmd = "status";

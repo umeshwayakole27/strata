@@ -60,6 +60,9 @@ GridLayout {
     }
     TapHandler {
         acceptedButtons: Qt.MiddleButton
-        onTapped: strip.backend.run(strip.backend.state.mode === "floating" ? "undo" : "floating")
+        onTapped: {
+            if (strip.backend.state.mode && !strip.backend.state.paused)
+                strip.backend.run("toggle-floating");
+        }
     }
 }

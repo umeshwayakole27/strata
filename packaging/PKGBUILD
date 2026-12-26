@@ -1,11 +1,11 @@
 # Local build from an unpacked release source directory. No git checkout needed.
 pkgname=strata-kwin
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Native Plasma 6.8 window layouts, panel controls and settings"
 arch=(x86_64)
 license=(GPL-3.0-or-later)
-depends=('kwin>=6.8' 'qt6-base' 'qt6-declarative' 'libplasma' 'kglobalaccel' 'kcmutils' 'kcoreaddons' 'kconfig>=6.33' 'kirigami' 'libstdc++' 'glibc')
+depends=('kwin>=6.8' 'kwin<6.9' 'qt6-base' 'qt6-declarative' 'libplasma' 'kglobalaccel' 'kcmutils' 'kcoreaddons' 'kconfig>=6.33' 'kirigami' 'libstdc++' 'glibc')
 makedepends=(cmake ninja extra-cmake-modules vulkan-headers)
 optdepends=('python: run the nested Wayland test')
 options=(!lto)

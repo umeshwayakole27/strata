@@ -15,7 +15,7 @@ class Settings final : public KCModule
 {
     Q_OBJECT
     QSpinBox *inner, *outer, *column, *ratio;
-    QCheckBox *smart, *remember;
+    QCheckBox *smart, *remember, *peek, *center, *wrap;
     QLineEdit *exclude;
     QLabel *msg;
     void populate(bool reset)
@@ -28,6 +28,9 @@ class Settings final : public KCModule
         ratio->setValue(reset ? 55 : g.readEntry("Master", 55));
         smart->setChecked(reset || g.readEntry("Smart", true));
         remember->setChecked(!reset && g.readEntry("Remember", false));
+        peek->setChecked(!reset && g.readEntry("Peek", false));
+        center->setChecked(!reset && g.readEntry("Center", false));
+        wrap->setChecked(reset || g.readEntry("Wrap", true));
         QString ids = "org.kde.kcalc,org.kde.systemsettings,steam";
         exclude->setText(reset ? ids : g.readEntry("Exclude", ids));
         setNeedsSave(reset);
@@ -66,11 +69,21 @@ class Settings final : public KCModule
         column = field(tr("Scrolling column width"), 20, 100, "%");
         ratio = field(tr("Master width"), 20, 80, "%");
         remember = option(tr("Remember layout per desktop and display after login"));
+        heading(tr("Scrolling and navigation"));
+        peek = option(tr("Experimental: allow partially visible columns"));
+        auto warning = new QLabel(tr("Only on one display with a full-width work area. Actual compositor "
+                                     "clipping and input are not verified. Off is the safe default."));
+        warning->setWordWrap(true);
+        form->addRow(warning);
+        center = option(tr("Center focused column when partial columns are enabled"));
+        wrap = option(tr("Wrap at ends of column and sequential navigation"));
+        heading(tr("Window rules"));
         exclude = new QLineEdit;
         form->addRow(tr("Always float"), exclude);
         connect(exclude, &QLineEdit::textEdited, this, [this] { markAsChanged(); });
-        auto tip = new QLabel(tr("Separate exact application IDs with commas. Dialogs and pinned windows "
-                                 "stay outside automatic tiling."));
+        auto tip = new QLabel(tr(
+            "Separate application IDs or wildcard patterns (* and ?) with commas. Dialogs and pinned windows "
+            "stay outside automatic tiling."));
         tip->setWordWrap(true);
         form->addRow(tip);
         heading(tr("Shortcuts"));
@@ -101,6 +114,9 @@ class Settings final : public KCModule
         g.writeEntry("Master", ratio->value());
         g.writeEntry("Smart", smart->isChecked());
         g.writeEntry("Remember", remember->isChecked());
+        g.writeEntry("Peek", peek->isChecked());
+        g.writeEntry("Center", center->isChecked());
+        g.writeEntry("Wrap", wrap->isChecked());
         g.writeEntry("Exclude", exclude->text());
         if (!config.syncNow()) {
             msg->setText(tr("Unable to save stratarc"));

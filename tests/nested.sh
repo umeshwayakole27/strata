@@ -65,7 +65,7 @@ def settled(mode,visible):
         if all(a[0]+a[2]<=b[0]+1 or b[0]+b[2]<=a[0]+1 or a[1]+a[3]<=b[1]+1 or b[1]+b[3]<=a[1]+1 for i,a in enumerate(shown) for b in shown[i+1:]):return r
     raise RuntimeError((s,r))
 before=settled("floating",4)
-for m,n in [('dwindle',4),('master',4),('grid',4),('monocle',1),('scrolling',2)]:
+for m,n in [('dwindle',4),('master',4),('grid',4),('columns',4),('rows',4),('centered',4),('monocle',1),('scrolling',2)]:
     command('layout',m)
     print(m, settled(m,n))
 for _ in range(4):
@@ -79,5 +79,5 @@ time.sleep(.45)
 after=settled('floating',4)
 assert all(abs(a[2]-b[2])<=1 and abs(a[3]-b[3])<=1 for a,b in zip(before,after)),(before,after)
 command('disable')
-print('PASS: native load, six layouts, column navigation, size restoration and unload')
+print('PASS: native load, nine layouts, column navigation, size restoration and unload')
 PY

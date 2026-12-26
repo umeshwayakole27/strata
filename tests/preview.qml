@@ -5,8 +5,8 @@ import "../widget/contents/ui"
 
 Rectangle {
     id: preview
-    width: 420
-    height: 374
+    width: 460
+    height: 520
     color: Kirigami.Theme.backgroundColor
     StrataClient {
         id: dbusClient
@@ -14,8 +14,12 @@ Rectangle {
     QtObject {
         id: fixture
         property var state: ({
-                mode: "dwindle",
-                count: 4,
+                mode: "scrolling",
+                inner: 8, outer: 8,
+                column: 2, columns: 4,
+                columnInfo: [{width: 47, count: 1, visible: false}, {width: 47, count: 2, visible: true}, {width: 47, count: 1, visible: true}, {width: 50, count: 1, visible: false}],
+                canUndo: true, canRedo: false,
+                count: 5,
                 output: "eDP-1",
                 paused: false
             })
@@ -30,6 +34,8 @@ Rectangle {
                     mode: a
                 });
         }
+        function refresh() {}
+        function load() {}
         function configure() {
             dbusClient.configure();
         }
@@ -81,7 +87,10 @@ Rectangle {
             {
                 id: "monocle",
                 name: "Monocle"
-            }
+            },
+            {id: "columns", name: "Columns"},
+            {id: "rows", name: "Rows"},
+            {id: "centered", name: "Centered"}
         ]
     }
 }

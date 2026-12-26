@@ -3,7 +3,7 @@
  "Authors":[{"Name":"Strata contributors"}],
  "Category":"Windows and Tasks",
  "Description":"Switch between floating windows, split tiles and scrolling columns",
- "Icon":"view-grid","Id":"org.stratawm.controls","License":"GPL-3.0-or-later","Name":"Strata","Version":"0.1.0"
+ "Icon":"view-grid","Id":"org.stratawm.controls","License":"GPL-3.0-or-later","Name":"Strata","Version":"0.2.0"
  },
  "KPackageStructure":"Plasma/Applet",
  "X-Plasma-API-Minimum-Version":"6.0"

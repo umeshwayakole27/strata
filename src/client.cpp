@@ -56,6 +56,26 @@ class StrataClient : public QObject
     {
         QProcess::startDetached("kcmshell6", {"kcm_strata"});
     }
+    Q_INVOKABLE void load()
+    {
+        auto *process = new QProcess(this);
+        connect(process, &QProcess::finished, this, [this, process](int code, QProcess::ExitStatus status) {
+            if (code != 0 || status != QProcess::NormalExit) {
+                message = tr("Cannot load Strata. Run stratactl doctor in a terminal.");
+                Q_EMIT changed();
+            }
+            process->deleteLater();
+            timer.start();
+        });
+        connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
+            if (error == QProcess::FailedToStart) {
+                message = tr("stratactl not found");
+                Q_EMIT changed();
+                process->deleteLater();
+            }
+        });
+        process->start("stratactl", {"load"});
+    }
     Q_INVOKABLE void run(QString a)
     {
         auto req = QDBusConnection::sessionBus().asyncCall(ipc::request(a, target), 2000);
